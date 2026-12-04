@@ -28,8 +28,41 @@ module.exports = async (req, res) => {
   try {
     await redis("LPUSH", KEY, JSON.stringify(ev));
     await redis("LTRIM", KEY, "0", "19999");
-    res.status(200).json({ ok: true });
   } catch (e) {
-    res.status(500).json({ error: "save failed" });
+    return res.status(500).json({ error: "save failed" });
   }
+  await notify(ev);
+  res.status(200).json({ ok: true });
 };
+
+// ntfy 앱으로 휴대폰 알림 보내기 (NTFY_TOPIC 환경 변수가 있을 때만)
+const DL = ["", "너무 쉬움", "쉬움", "적당함", "어려움", "너무 어려움"];
+async function notify(ev) {
+  const topic = process.env.NTFY_TOPIC;
+  if (!topic) return;
+  const who = ev.name || "익명";
+  let title, message, tags;
+  if (ev.kind === "play") {
+    const n = ev.records.length, c = ev.records.filter(r => r.o === "c").length;
+    const hints = ev.records.reduce((a, r) => a + r.h, 0);
+    title = `퀴즈 완료: ${who}`;
+    message = `${n}문제 중 ${c}개 맞힘 · 힌트 ${hints}개 사용`;
+    tags = ["popcorn"];
+  } else {
+    const e = ev.eval;
+    title = `새 평가: ${who}`;
+    message = `난이도: ${DL[e.d]}\n기억에 남는 문제: ${e.mt || "없음"}\n개선점: ${e.imp || "없음"}`;
+    tags = ["memo"];
+  }
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3000);
+    await fetch("https://ntfy.sh/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic, title, message, tags }),
+      signal: ctrl.signal,
+    });
+    clearTimeout(t);
+  } catch {}
+}
