@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>이상하게 설명하기 퀴즈</title>
+<title>이걸 이렇게 설명한다고?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <style>
@@ -42,7 +42,7 @@ main{max-width:760px;margin:0 auto;padding:34px max(4vw,14px) 60px}
 </style>
 <header class="marquee">
   <div class="mq">
-    <h1>이상하게 설명하기<small>엉터리 설명을 보고 무슨 영화인지, 무슨 직업인지 맞혀 보세요</small></h1>
+    <h1>이걸 이렇게 설명한다고?<small>정답이 뭘까? 영화와 직업을 맞혀 보세요</small></h1>
     <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </header>
@@ -72,7 +72,7 @@ label.f{display:block;font-weight:700;margin:16px 0 6px}
 <section id="vStart" aria-labelledby="sh">
   <div class="ticket">
     <div class="top">
-      <div class="kicker"><span>입장권</span><span class="seat">ADMIT ONE</span></div>
+      <div class="kicker"><span>입장권</span></div>
       <h2 id="sh" style="font-size:clamp(26px,4.4vw,36px)">무엇을 몇 문제 풀어 볼까요?</h2>
       <div class="topics" role="group" aria-label="주제">
         <button data-c="m" aria-pressed="false">영화</button>
@@ -187,7 +187,7 @@ select.inp{appearance:auto}
 <section id="vEval" class="hide">
   <form class="ticket" id="evalForm">
     <div class="top">
-      <div class="kicker"><span>관람평</span><span class="seat">REVIEW</span></div>
+      <div class="kicker"><span>관람평</span></div>
       <h2 style="font-size:clamp(26px,4.4vw,34px)">퀴즈 어땠어요?</h2>
       <label class="f" id="dLab">난이도</label>
       <div class="scale" role="group" aria-labelledby="dLab" id="scale">
@@ -331,7 +331,6 @@ function next(){
   if(recs.length>=target||pos>=order.length)return finish();
   cur=byId[order[pos++]];hintsOpen=0;
   $("#qNo").innerHTML=`<b>${recs.length+1}</b> / ${target} · ${CN[cur.c]} 맞히기`;
-  $("#qSeat").textContent="SEAT "+String.fromCharCode(65+(recs.length%8))+(recs.length+1);
   $("#qText").textContent=cur.q;$("#hintList").innerHTML="";
   $("#ans").value="";$("#msg").textContent="";$("#msg").className="msg";
   $("#askBox").classList.remove("hide");$("#revealBox").classList.add("hide");
@@ -386,7 +385,7 @@ function finish(){
 $("#moreBtn").addEventListener("click",()=>{target=Math.min(recs.length+5,recs.length+(order.length-pos));next()});
 const DL=["","너무 쉬움","쉬움","적당함","어려움","너무 어려움"];
 const resText=ev=>{
-  const L=[`[이상하게 설명하기] ${nick||"관객"} — ${recs.filter(r=>r.o==="c").length}/${recs.length} 맞힘`,...recs.map((r,i)=>`${i+1}. ${r.t} — ${r.o==="c"?"정답":"넘김"} (힌트 ${r.h})`)];
+  const L=[`[이걸 이렇게 설명한다고?] ${nick||"관객"} — ${recs.filter(r=>r.o==="c").length}/${recs.length} 맞힘`,...recs.map((r,i)=>`${i+1}. ${r.t} — ${r.o==="c"?"정답":"넘김"} (힌트 ${r.h})`)];
   if(ev)L.push("",`난이도: ${ev.d} (${DL[ev.d]})`,`기억에 남는 문제: ${ev.mt||"없음"}`,`개선할 점: ${ev.imp||"없음"}`);
   return L.join("\n");
 };
