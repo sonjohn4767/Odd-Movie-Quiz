@@ -232,21 +232,21 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 <section id="vHost" class="hide host">
   <div class="ticket"><div class="top">
-    <div class="kicker"><span>진행자 전용</span><button class="ghost" id="hostClose" style="min-height:36px;padding:4px 12px">닫기</button></div>
-    <h2>난이도 조절용 집계</h2>
-    <form id="pwForm" class="ans" style="margin:14px 0 6px" autocomplete="off">
+    <form id="pwForm" class="ans" autocomplete="off">
       <label for="pw" class="hide">진행자 비밀번호</label>
-      <input class="inp" id="pw" type="password" placeholder="진행자 비밀번호">
-      <button class="btn" type="submit">보기</button>
-      <button class="ghost" type="button" id="reload">새로고침</button>
+      <input class="inp" id="pw" type="password" inputmode="numeric" placeholder="비밀번호">
+      <button class="btn" type="submit">로그인</button>
     </form>
-    <p class="note" id="hostSum">비밀번호를 입력하면 지금까지 모인 결과를 보여 드려요.</p>
-    <h3>영화 문제 (정답률 낮은 순)</h3>
-    <table class="stack"><thead><tr><th>영화</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsM"></tbody></table>
-    <h3>직업 문제 (정답률 낮은 순)</h3>
-    <table class="stack"><thead><tr><th>직업</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsJ"></tbody></table>
-    <h3>관람평</h3>
-    <div id="hostEvals"></div>
+    <p class="msg no" id="pwMsg" role="status"></p>
+    <div id="hostData" class="hide">
+      <div class="kicker" style="margin:0"><span id="hostSum"></span><button class="ghost" type="button" id="reload" style="min-height:36px;padding:4px 12px">새로고침</button></div>
+      <h3>영화 문제 (정답률 낮은 순)</h3>
+      <table class="stack"><thead><tr><th>영화</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsM"></tbody></table>
+      <h3>직업 문제 (정답률 낮은 순)</h3>
+      <table class="stack"><thead><tr><th>직업</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsJ"></tbody></table>
+      <h3>관람평</h3>
+      <div id="hostEvals"></div>
+    </div>
   </div></div>
 </section>
 </main>
@@ -436,17 +436,17 @@ async function saveRound(){
   $("#saveNote").textContent=ok?"결과가 진행자 집계에 기록됐어요.":"결과를 저장하지 못했어요. 퀴즈 평가를 남기면 DM으로 보낼 수 있게 정리해 드려요.";
 }
 
-$("#hostClose").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);show(recs.length?"vResult":"vStart")});
 let adminPw="";try{sessionStorage.removeItem("efb-pw")}catch(e){}
 async function loadHost(){
-  if(!adminPw){$("#hostSum").textContent="비밀번호를 입력해 주세요.";return}
-  $("#hostSum").textContent="불러오는 중…";
+  if(!adminPw)return;
+  $("#pwMsg").textContent="";
   try{
     const r=await fetch("/api/stats",{headers:{"x-admin-key":adminPw}});
-    if(r.status===401){$("#hostSum").textContent="비밀번호가 맞지 않아요.";return}
+    if(r.status===401){adminPw="";$("#hostData").classList.add("hide");$("#pwForm").classList.remove("hide");$("#pwMsg").textContent="비밀번호가 맞지 않아요.";return}
     if(!r.ok)throw 0;
     renderHost((await r.json()).events||[]);
-  }catch(e){$("#hostSum").textContent="집계를 불러오지 못했어요. 잠시 후 새로고침해 주세요."}
+    $("#pwForm").classList.add("hide");$("#hostData").classList.remove("hide");
+  }catch(e){$("#pwMsg").textContent="불러오지 못했어요. 잠시 후 다시 시도해 주세요."}
 }
 $("#pwForm").addEventListener("submit",e=>{e.preventDefault();adminPw=$("#pw").value;$("#pw").value="";loadHost()});
 $("#reload").addEventListener("click",loadHost);
