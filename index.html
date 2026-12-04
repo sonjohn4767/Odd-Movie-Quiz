@@ -437,7 +437,7 @@ async function saveRound(){
 }
 
 $("#hostClose").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);show(recs.length?"vResult":"vStart")});
-let adminPw="";try{adminPw=sessionStorage.getItem("efb-pw")||""}catch(e){}
+let adminPw="";try{sessionStorage.removeItem("efb-pw")}catch(e){}
 async function loadHost(){
   if(!adminPw){$("#hostSum").textContent="비밀번호를 입력해 주세요.";return}
   $("#hostSum").textContent="불러오는 중…";
@@ -448,7 +448,7 @@ async function loadHost(){
     renderHost((await r.json()).events||[]);
   }catch(e){$("#hostSum").textContent="집계를 불러오지 못했어요. 잠시 후 새로고침해 주세요."}
 }
-$("#pwForm").addEventListener("submit",e=>{e.preventDefault();adminPw=$("#pw").value;try{sessionStorage.setItem("efb-pw",adminPw)}catch(e){}loadHost()});
+$("#pwForm").addEventListener("submit",e=>{e.preventDefault();adminPw=$("#pw").value;$("#pw").value="";loadHost()});
 $("#reload").addEventListener("click",loadHost);
 function renderHost(events){
   const st={},people=new Set(),evs=[];let plays=0;
