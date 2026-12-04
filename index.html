@@ -453,11 +453,11 @@ $("#reload").addEventListener("click",loadHost);
 function renderHost(events){
   const st={},people=new Set(),evs=[];let plays=0;
   events.forEach(e=>{if(!e||typeof e!=="object")return;people.add(String(e.sid));
-    if(e.kind==="play"&&Array.isArray(e.records))e.records.forEach(r=>{plays++;const k=String(r.id);const s=st[k]||(st[k]={id:k,t:String(r.t||k),n:0,c:0,h:0,s:0});s.n++;if(r.o==="c")s.c++;else s.s++;s.h+=Math.min(3,+r.h||0)});
+    if(e.kind==="play"&&Array.isArray(e.records))e.records.forEach(r=>{plays++;const k=String(r.id).charAt(0)+"|"+String(r.t||r.id);const s=st[k]||(st[k]={id:String(r.id),t:String(r.t||r.id),n:0,c:0,h:0,s:0});s.n++;if(r.o==="c")s.c++;else s.s++;s.h+=Math.min(3,+r.h||0)});
     if(e.kind==="eval"&&e.eval)evs.push({...e.eval,name:e.name,ts:e.ts})});
   const avgD=evs.length?(evs.reduce((a,e)=>a+(+e.d||0),0)/evs.length).toFixed(1):"–";
   $("#hostSum").textContent=`참가자 ${people.size}명 · 푼 문제 ${plays}개 · 관람평 ${evs.length}개 · 평균 체감 난이도 ${avgD} / 5`;
-  const rows=Object.values(st).map(s=>({...s,t:byId[s.id]?.t||s.t,r:s.c/s.n})).sort((a,b)=>a.r-b.r||b.h/b.n-a.h/a.n);
+  const rows=Object.values(st).map(s=>({...s,r:s.c/s.n})).sort((a,b)=>a.r-b.r||b.h/b.n-a.h/a.n);
   const row=r=>`<tr><td data-l="문제"><b>${esc(r.t)}</b></td><td class="n" data-l="출제">${r.n}</td><td class="n" data-l="정답률">${Math.round(r.r*100)}%<div class="bar"><i style="width:${Math.round(r.r*100)}%"></i></div></td><td class="n" data-l="평균 힌트">${(r.h/r.n).toFixed(1)}</td><td class="n" data-l="넘김">${r.s}</td></tr>`;
   const empty=`<tr><td colspan="5" class="note">아직 푼 사람이 없어요.</td></tr>`;
   const rm=rows.filter(r=>String(r.id).startsWith("m")),rj=rows.filter(r=>String(r.id).startsWith("k"));
