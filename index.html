@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>영화 이상하게 설명하기</title>
+<title>이상하게 설명하기 퀴즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <style>
@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fbf4ef,#170a0d);--ink:light-dark(#1e1012,#f7ecea);--red:light-dark(#b3122a,#e2384f);--deep:light-dark(#7c0c1d,#3a0d15);--pop:#ffcf3a;--card:light-dark(#ffffff,#25141a);--mute:light-dark(#6d5a5c,#bba7a9);--line:light-dark(#ecdcd6,#3d2a2f);--ok:light-dark(#11795a,#4fd1a3);--no:light-dark(#b3122a,#ff7a8a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid transparent;padding:10px 18px;font-weight:700}
@@ -42,7 +42,7 @@ main{max-width:760px;margin:0 auto;padding:34px max(4vw,14px) 60px}
 </style>
 <header class="marquee">
   <div class="mq">
-    <h1>영화 이상하게 설명하기<small>엉터리 줄거리를 보고 무슨 영화인지 맞혀 보세요</small></h1>
+    <h1>이상하게 설명하기<small>엉터리 설명을 보고 무슨 영화인지, 무슨 직업인지 맞혀 보세요</small></h1>
     <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 </header>
@@ -57,6 +57,9 @@ main{max-width:760px;margin:0 auto;padding:34px max(4vw,14px) 60px}
 .kicker{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:12px}
 .kicker b{color:var(--red)}
 .seat{font-family:"Black Han Sans",sans-serif;color:var(--red);font-size:15px}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.topics button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.topics button[aria-pressed=true]{border-color:var(--red);color:var(--red);background:var(--card)}
 .counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
 .counts button{background:var(--bg);color:var(--ink);border-color:var(--line);min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .counts button span{font-family:"Black Han Sans",sans-serif;font-size:32px;font-weight:400;line-height:1}
@@ -70,7 +73,12 @@ label.f{display:block;font-weight:700;margin:16px 0 6px}
   <div class="ticket">
     <div class="top">
       <div class="kicker"><span>입장권</span><span class="seat">ADMIT ONE</span></div>
-      <h2 id="sh" style="font-size:clamp(26px,4.4vw,36px)">몇 편 보고 가실래요?</h2>
+      <h2 id="sh" style="font-size:clamp(26px,4.4vw,36px)">무엇을 몇 문제 풀어 볼까요?</h2>
+      <div class="topics" role="group" aria-label="주제">
+        <button data-c="m" aria-pressed="false">영화</button>
+        <button data-c="j" aria-pressed="false">직업</button>
+        <button data-c="mix" aria-pressed="true">섞어서</button>
+      </div>
       <div class="counts" role="group" aria-label="문제 수">
         <button data-n="5" aria-pressed="false"><span>5</span>문제</button>
         <button data-n="10" aria-pressed="true"><span>10</span>문제</button>
@@ -118,7 +126,7 @@ label.f{display:block;font-weight:700;margin:16px 0 6px}
     <div class="bot" id="askBox">
       <form class="ans" id="ansForm" autocomplete="off">
         <label for="ans" class="hide">정답</label>
-        <input class="inp" id="ans" placeholder="영화 제목을 입력하세요" enterkeyhint="done">
+        <input class="inp" id="ans" placeholder="정답을 입력하세요" enterkeyhint="done">
         <button class="btn" type="submit">정답 확인</button>
       </form>
       <p class="msg" id="msg" role="status"></p>
@@ -192,7 +200,7 @@ select.inp{appearance:auto}
       <label class="f" for="memo">기억에 남는 문제</label>
       <select class="inp" id="memo"></select>
       <label class="f" for="imp">개선할 점</label>
-      <textarea class="inp" id="imp" maxlength="1000" placeholder="설명이 너무 어려웠던 문제, 힌트가 애매했던 문제, 추가했으면 하는 영화 등"></textarea>
+      <textarea class="inp" id="imp" maxlength="1000" placeholder="설명이 너무 어려웠던 문제, 힌트가 애매했던 문제, 추가했으면 하는 영화나 직업 등"></textarea>
     </div>
     <div class="tear"></div>
     <div class="bot">
@@ -233,8 +241,10 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <button class="ghost" type="button" id="reload">새로고침</button>
     </form>
     <p class="note" id="hostSum">비밀번호를 입력하면 지금까지 모인 결과를 보여 드려요.</p>
-    <h3>문제별 결과 (정답률 낮은 순)</h3>
-    <table class="stack"><thead><tr><th>영화</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRows"></tbody></table>
+    <h3>영화 문제 (정답률 낮은 순)</h3>
+    <table class="stack"><thead><tr><th>영화</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsM"></tbody></table>
+    <h3>직업 문제 (정답률 낮은 순)</h3>
+    <table class="stack"><thead><tr><th>직업</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsJ"></tbody></table>
     <h3>관람평</h3>
     <div id="hostEvals"></div>
   </div></div>
@@ -264,8 +274,22 @@ const Q=[
 {t:"알라딘",a:["알라딘","aladdin"],q:"시장에서 골동품을 훔친 도둑이 사기를 쳐서 공주와 결혼에 성공한다.",h:["마법 양탄자","1992년 애니메이션 · 2019년 실사 · 지니","ㅇㄹㄷ (3글자)"]},
 {t:"엘리멘탈",a:["엘리멘탈","엘리멘털","elemental"],q:"함께 있으면 죽을 수도 있는 상극인 남녀가 사랑에 빠져 결혼을 결심하고, 끝내 세계 평화를 이루어 낸다.",h:["원소들이 모여 사는 도시","2023년 픽사 · 불과 물","ㅇㄹㅁㅌ (4글자)"]}
 ];
-Q.forEach((x,i)=>x.id="q"+(i+1));
-const byId=Object.fromEntries(Q.map(x=>[x.id,x]));
+const J=[
+{t:"수영 강사",a:["수영강사","수영선생님","수영쌤","수영코치","수영교사","수영강습"],q:"지하 수조에서 사람을 알몸에 가까운 상태로 만든 뒤, 숨이 찰 때까지 물속에 넣는 일.",h:["몸을 쓰는 운동 관련 직업","자유형, 배영, 평영을 가르친다","ㅅㅇ ㄱㅅ"]},
+{t:"어린이집·유치원 교사",a:["보육교사","어린이집교사","유치원교사","어린이집선생님","유치원선생님","어린이집쌤","유치원쌤","보육사","교사","선생님"],q:"다수의 미성년자를 한 공간에 모아 식사와 수면을 통제하고 도주를 막는다. 그렇게 세뇌한 인간을 사회에 풀어놓는다.",h:["아이들과 관련된 직업","낮잠 시간과 간식 시간이 있다","ㅇㄹㅇㅈ / ㅇㅊㅇ ㄱㅅ"]},
+{t:"외과 의사",a:["외과의사","외과의","외과전문의","수술의사","집도의","의사"],q:"약물을 투약해 의식을 잃게 만든 사람의 신체 조직을 적출하는 일.",h:["병원에서 일하는 직업","수술실, 메스, 봉합","ㅇㄱ ㅇㅅ"]},
+{t:"자동차 딜러",a:["자동차딜러","차딜러","카딜러","딜러","자동차영업사원","자동차영업","자동차판매원","자동차세일즈맨"],q:"남의 신분증으로 금융기관에서 수천만 원의 빚을 만들어 주는 일.",h:["물건을 파는 영업직","시승, 할부 계약, 신차 출고","ㅈㄷㅊ ㄷㄹ"]},
+{t:"발렛파킹 기사",a:["발렛파킹","발렛","발레파킹","발렛기사","발렛파킹기사","주차요원","주차대행","주차대행기사"],q:"남의 차를 차 주인이 모르는 곳에 갖다 두는 일.",h:["호텔이나 식당 앞에서 하는 일","차 열쇠를 받아 간다","ㅂㄹ ㅍㅋ"]},
+{t:"비행기 승무원",a:["승무원","비행기승무원","항공승무원","객실승무원","스튜어디스","스튜어드"],q:"밀폐된 공간에 사람들을 가두고 끈으로 묶는 일.",h:["손님을 응대하는 서비스직","좌석벨트 확인, 기내식 카트","ㅅㅁㅇ (3글자)"]},
+{t:"정육사",a:["정육사","정육점","정육점사장","정육점주인","정육점직원","정육업자","발골사","도축업자"],q:"조직에서 넘겨받은 사체를 부위별로 해체하고, 뼈와 살을 분리해 절단하는 일.",h:["음식 재료를 다루는 직업","삼겹살, 목살, 등심","ㅈㅇㅅ (3글자)"]},
+{t:"사회복지사",a:["사회복지사","복지사","사회복지공무원","사회복지사공무원"],q:"타인의 사생활을 캐묻고 서류로 남기는 일.",h:["공공·복지 분야의 직업","어려운 이웃을 찾아가 상담한다","ㅅㅎㅂㅈㅅ (5글자)"]},
+{t:"자식",a:["자식","자녀","아들","딸","아들딸","캥거루족"],q:"집을 무단으로 점거하고, 집주인의 식량과 전기·수도·가스를 허락 없이 쓰는 일.",h:["사실 돈을 버는 쪽이 아니다","누구나 한 번은 해 봤다","ㅈㅅ (2글자)"]},
+{t:"방사선사",a:["방사선사","방사선기사","엑스레이기사","x레이기사","엑스레이","방사선과","영상의학과","영상의학과의사"],q:"사람들을 밀폐된 공간에 넣고 남에게 보여 줄 수 없는 곳을 촬영한 뒤, 다른 사람들이 보게 하는 일.",h:["병원에서 일하는 직업","숨 참으세요, 하고 사진을 찍는다","ㅂㅅㅅㅅ (4글자)"]}
+];
+Q.forEach((x,i)=>{x.id="q"+(i+1);x.c="m"});J.forEach((x,i)=>{x.id="j"+(i+1);x.c="j"});
+const ALL=[...Q,...J];
+const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const CN={m:"영화",j:"직업"};let topic="mix";
 const HN=["살짝 힌트","쓸만한 힌트","결정적 힌트"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -280,20 +304,22 @@ const sid=(()=>{let v="";try{v=localStorage.getItem("efb-sid")||""}catch(e){}if(
 const views=["vStart","vQuiz","vResult","vEval","vHost"];
 const show=v=>{views.forEach(id=>$("#"+id).classList.toggle("hide",id!==v));window.scrollTo({top:0})};
 
-$("#poolNote").textContent=`문제 은행: 영화 ${Q.length}편 · 매번 무작위로 섞여요`;
+$("#poolNote").textContent=`문제 은행: 영화 ${Q.length}개 · 직업 ${J.length}개 · 매번 무작위로 섞여요`;
+document.querySelectorAll(".topics button").forEach(b=>b.addEventListener("click",()=>{
+  topic=b.dataset.c;document.querySelectorAll(".topics button").forEach(o=>o.setAttribute("aria-pressed",o===b))}));
 document.querySelectorAll(".counts button").forEach(b=>b.addEventListener("click",()=>{
   target=+b.dataset.n;document.querySelectorAll(".counts button").forEach(o=>o.setAttribute("aria-pressed",o===b))}));
 try{$("#nick").value=localStorage.getItem("efb-nick")||""}catch(e){}
 
 $("#go").addEventListener("click",()=>{
   nick=$("#nick").value.trim();try{localStorage.setItem("efb-nick",nick)}catch(e){}
-  order=shuffle(Q.map(x=>x.id));pos=0;recs=[];next();
+  order=shuffle(ALL.filter(x=>topic==="mix"||x.c===topic).map(x=>x.id));pos=0;recs=[];next();
 });
 
 function next(){
   if(recs.length>=target||pos>=order.length)return finish();
   cur=byId[order[pos++]];hintsOpen=0;
-  $("#qNo").innerHTML=`<b>${recs.length+1}</b> / ${target} 번째 영화`;
+  $("#qNo").innerHTML=`<b>${recs.length+1}</b> / ${target} · ${CN[cur.c]} 맞히기`;
   $("#qSeat").textContent="SEAT "+String.fromCharCode(65+(recs.length%8))+(recs.length+1);
   $("#qText").textContent=cur.q;$("#hintList").innerHTML="";
   $("#ans").value="";$("#msg").textContent="";$("#msg").className="msg";
@@ -349,7 +375,7 @@ function finish(){
 $("#moreBtn").addEventListener("click",()=>{target=Math.min(recs.length+5,recs.length+(order.length-pos));next()});
 const DL=["","너무 쉬움","쉬움","적당함","어려움","너무 어려움"];
 const resText=ev=>{
-  const L=[`[영화 이상하게 설명하기] ${nick||"관객"} — ${recs.filter(r=>r.o==="c").length}/${recs.length} 맞힘`,...recs.map((r,i)=>`${i+1}. ${r.t} — ${r.o==="c"?"정답":"넘김"} (힌트 ${r.h})`)];
+  const L=[`[이상하게 설명하기] ${nick||"관객"} — ${recs.filter(r=>r.o==="c").length}/${recs.length} 맞힘`,...recs.map((r,i)=>`${i+1}. ${r.t} — ${r.o==="c"?"정답":"넘김"} (힌트 ${r.h})`)];
   if(ev)L.push("",`난이도: ${ev.d} (${DL[ev.d]})`,`기억에 남는 문제: ${ev.mt||"없음"}`,`개선할 점: ${ev.imp||"없음"}`);
   return L.join("\n");
 };
@@ -421,7 +447,11 @@ function renderHost(events){
   const avgD=evs.length?(evs.reduce((a,e)=>a+(+e.d||0),0)/evs.length).toFixed(1):"–";
   $("#hostSum").textContent=`참가자 ${people.size}명 · 푼 문제 ${plays}개 · 관람평 ${evs.length}개 · 평균 체감 난이도 ${avgD} / 5`;
   const rows=Object.values(st).map(s=>({...s,t:byId[s.id]?.t||s.t,r:s.c/s.n})).sort((a,b)=>a.r-b.r||b.h/b.n-a.h/a.n);
-  $("#hostRows").innerHTML=rows.length?rows.map(r=>`<tr><td data-l="영화"><b>${esc(r.t)}</b></td><td class="n" data-l="출제">${r.n}</td><td class="n" data-l="정답률">${Math.round(r.r*100)}%<div class="bar"><i style="width:${Math.round(r.r*100)}%"></i></div></td><td class="n" data-l="평균 힌트">${(r.h/r.n).toFixed(1)}</td><td class="n" data-l="넘김">${r.s}</td></tr>`).join(""):`<tr><td colspan="5" class="note">아직 푼 사람이 없어요.</td></tr>`;
+  const row=r=>`<tr><td data-l="문제"><b>${esc(r.t)}</b></td><td class="n" data-l="출제">${r.n}</td><td class="n" data-l="정답률">${Math.round(r.r*100)}%<div class="bar"><i style="width:${Math.round(r.r*100)}%"></i></div></td><td class="n" data-l="평균 힌트">${(r.h/r.n).toFixed(1)}</td><td class="n" data-l="넘김">${r.s}</td></tr>`;
+  const empty=`<tr><td colspan="5" class="note">아직 푼 사람이 없어요.</td></tr>`;
+  const rm=rows.filter(r=>String(r.id).startsWith("q")),rj=rows.filter(r=>String(r.id).startsWith("j"));
+  $("#hostRowsM").innerHTML=rm.length?rm.map(row).join(""):empty;
+  $("#hostRowsJ").innerHTML=rj.length?rj.map(row).join(""):empty;
   evs.sort((a,b)=>(b.ts||0)-(a.ts||0));
   $("#hostEvals").innerHTML=evs.length?evs.map(e=>`<div class="ev"><div class="meta">${esc(e.name||"익명")} · 난이도 ${esc(DL[+e.d]||"")} · ${esc(e.n)}문제 풀이${e.mt?` · 기억에 남는 문제: ${esc(e.mt)}`:""}</div>${e.imp?`<div>${esc(e.imp)}</div>`:""}</div>`).join(""):`<p class="note">아직 관람평이 없어요.</p>`;
 }
