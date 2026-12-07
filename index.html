@@ -229,6 +229,11 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:4px}.bar i{display:block;height:100%;border-radius:3px;background:var(--ok)}
 .ev{padding:12px 14px;border-radius:12px;background:var(--bg);margin:0 0 8px}
 .ev .meta{font-size:13px;color:var(--mute)}
+.pp summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+.pp summary::-webkit-details-marker{display:none}
+.pp summary span{font-weight:400;color:var(--mute);font-size:14px}
+.pp ol{margin:10px 0 0;padding-left:22px;font-size:14px}
+.pp li{margin:3px 0}.pp .c{color:var(--ok)}.pp .s{color:var(--no)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
 </style>
 <section id="vHost" class="hide host">
@@ -245,6 +250,8 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
       <table class="stack"><thead><tr><th>영화</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsM"></tbody></table>
       <h3>직업 문제 (정답률 낮은 순)</h3>
       <table class="stack"><thead><tr><th>직업</th><th>출제</th><th>정답률</th><th>평균 힌트</th><th>넘김</th></tr></thead><tbody id="hostRowsJ"></tbody></table>
+      <h3>참가자별 결과</h3>
+      <div id="hostPeople"></div>
       <h3>관람평</h3>
       <div id="hostEvals"></div>
     </div>
@@ -464,6 +471,14 @@ function renderHost(events){
   const rm=rows.filter(r=>String(r.id).startsWith("m")),rj=rows.filter(r=>String(r.id).startsWith("k"));
   $("#hostRowsM").innerHTML=rm.length?rm.map(row).join(""):empty;
   $("#hostRowsJ").innerHTML=rj.length?rj.map(row).join(""):empty;
+  const P={};
+  events.forEach(e=>{if(!e||typeof e!=="object")return;const k=String(e.sid);const p=P[k]||(P[k]={name:"",recs:[],evals:0,last:0});
+    if(e.name&&(!p.name||(e.ts||0)>=p.last))p.name=String(e.name);p.last=Math.max(p.last,+e.ts||0);
+    if(e.kind==="play"&&Array.isArray(e.records))p.recs.push(...e.records);if(e.kind==="eval")p.evals++});
+  const fmt=t=>{if(!t)return"";const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+  const plist=Object.values(P).filter(p=>p.recs.length).sort((a,b)=>b.last-a.last);
+  $("#hostPeople").innerHTML=plist.length?plist.map(p=>{const c=p.recs.filter(r=>r.o==="c").length,h=p.recs.reduce((a,r)=>a+(+r.h||0),0);
+    return `<details class="ev pp"><summary>${esc(p.name||"익명")} · ${p.recs.length}문제 중 ${c}개 <span>힌트 ${h}개 · ${p.evals?"평가 남김 · ":""}${fmt(p.last)}</span></summary><ol>${p.recs.map(r=>`<li><b class="${r.o==="c"?"c":"s"}">${r.o==="c"?"O":"X"}</b> ${esc(r.t)} · 힌트 ${esc(r.h)}${Array.isArray(r.w)&&r.w.length?` · 오답: ${r.w.map(esc).join(", ")}`:""}</li>`).join("")}</ol></details>`}).join(""):`<p class="note">아직 참가자가 없어요.</p>`;
   evs.sort((a,b)=>(b.ts||0)-(a.ts||0));
   $("#hostEvals").innerHTML=evs.length?evs.map(e=>`<div class="ev"><div class="meta">${esc(e.name||"익명")} · 난이도 ${esc(DL[+e.d]||"")} · ${esc(e.n)}문제 풀이${e.mt?` · 기억에 남는 문제: ${esc(e.mt)}`:""}</div>${e.imp?`<div>${esc(e.imp)}</div>`:""}</div>`).join(""):`<p class="note">아직 관람평이 없어요.</p>`;
 }
