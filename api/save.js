@@ -14,6 +14,7 @@ module.exports = async (req, res) => {
     ev.records = b.records.slice(0, 40).map(r => ({
       id: str(r.id, 10), t: str(r.t, 60), o: r.o === "c" ? "c" : "s",
       h: Math.max(0, Math.min(3, Number(r.h) || 0)),
+      w: Array.isArray(r.w) ? r.w.slice(0, 5).map(x => str(x, 40)) : [],
     }));
   } else if (b.kind === "eval" && b.eval && typeof b.eval === "object") {
     const e = b.eval;
